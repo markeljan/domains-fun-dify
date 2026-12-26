@@ -1,0 +1,18 @@
+identity:
+  author: markeljan
+  name: domains_fun
+  label:
+    en_US: domains.fun Domain Research
+    zh_Hans: domains.fun 域名研究
+  description:
+    en_US: Read public domain evidence and renewal rates without signing in.
+    zh_Hans: 无需登录即可查询公开的域名参考数据和续费价格。
+  icon: icon.svg
+  tags: [business, search]
+tools:
+  - tools/domain_evidence.yaml
+  - tools/renewal_budget.yaml
+  - tools/find_domains.yaml
+extra:
+  python:
+    source: provider/domains_fun.py

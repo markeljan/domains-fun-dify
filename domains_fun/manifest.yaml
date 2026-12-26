@@ -1,0 +1,36 @@
+version: 1.0.0
+type: plugin
+author: markeljan
+name: domains_fun
+label:
+  en_US: domains.fun Domain Research
+  zh_Hans: domains.fun 域名研究
+description:
+  en_US: Estimate a domain's resale range from reported sales, explore buyer audiences, compare standard renewal costs and find listed domains by use case.
+  zh_Hans: 参考已报告的成交记录估算域名转售区间，探索潜在买家群体、比较标准续费成本并按用途查找在售域名。
+icon: icon.svg
+tags:
+  - business
+  - search
+resource:
+  memory: 268435456
+  permission: {}
+plugins:
+  tools:
+    - provider/domains_fun.yaml
+meta:
+  version: 0.0.1
+  arch: [amd64, arm64]
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+  minimum_dify_version: "1.10.0"
+privacy: PRIVACY.md
+repo: https://github.com/markeljan/domains-fun-dify
+contact: support@domains.fun
+network:
+  domains:
+    - domains.fun
+created_at: "2026-12-26T06:13:13Z"
+verified: false

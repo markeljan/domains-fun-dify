@@ -1,0 +1,34 @@
+# Domain research for Dify
+
+**What does it cost to keep five names? How much evidence is behind an asking price? Which domains are listed for a particular project?** Answer each question in a Dify workflow with a text field and a tool node. The free domains.fun plugin needs no account, model or API key.
+
+| Tool | Try it | Result |
+| --- | --- | --- |
+| Compare annual renewal costs | `com:3, ai:1, co.uk:1` | A standard annual USD estimate with gaps called out. Only the rate table crosses the network. |
+| Check resale evidence | `roastclub.com` | An indicative range, sample size, reported-sale examples and potential audiences. |
+| Find domains by use case | `AI animation` | Public listings with asking prices or a way to ask for one. |
+
+[Setup and examples](domains_fun/README.md) · [Release package](https://github.com/markeljan/domains-fun-dify/releases) · [Data handling](domains_fun/PRIVACY.md) · [Methodology](https://domains.fun/methodology)
+
+Use a public topic or public domain only. For those two tools your input goes to domains.fun. An estimate cannot confirm a sale, buyer interest, ownership or availability. All three tools are read-only. The plugin does not connect to a registrar, transfer domains or submit inquiries.
+
+## Local verification
+
+Use Python 3.12 and the [Dify plugin CLI](https://docs.dify.ai/en/develop-plugin/getting-started/cli). The unit tests use a mock HTTP transport. The separate package test calls the public domains.fun endpoints with the examples in the source.
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r domains_fun/requirements.txt
+PYTHONPATH=domains_fun python -m unittest discover -s tests
+dify plugin package ./domains_fun -o domains_fun-1.0.0.difypkg
+python tests/live_package.py domains_fun-1.0.0.difypkg
+```
+
+The release contains a source-built, unsigned package. Check `SHA256SUMS` from the same release before use. If your organization requires signed plugins, keep that policy and use an approved release when available.
+
+## Support
+
+[Open an issue](https://github.com/markeljan/domains-fun-dify/issues) for a reproducible problem with a public example or contact [support@domains.fun](mailto:support@domains.fun). Never include credentials or private names. Report privacy issues to [privacy@domains.fun](mailto:privacy@domains.fun).
+
+Code under the [MIT license](LICENSE). The domains.fun name and mascot identify this product. The license does not confer trademark rights.

@@ -1,0 +1,26 @@
+identity:
+  name: domain_evidence
+  author: markeljan
+  label:
+    en_US: Check resale evidence
+    zh_Hans: 查询转售参考
+description:
+  human:
+    en_US: Get an indicative USD range, example sale amounts and possible audiences for one public domain.
+    zh_Hans: 输入一个公开域名，获取美元估值区间、成交价格示例和潜在买家群体。
+  llm: Only at the user's request, send one public registrable domain to domains.fun for a resale estimate and buyer hypotheses. Report the range and quality, state the comparable count and explain that no interest, ownership or sale is confirmed. Never use a private hostname.
+parameters:
+  - name: domain
+    type: string
+    required: true
+    label:
+      en_US: Public domain
+      zh_Hans: 公开域名
+    human_description:
+      en_US: "One public root domain such as example.com. Sent to domains.fun. Omit paths and email addresses."
+      zh_Hans: "只输入一个公开的根域名，例如 example.com。它将发送至 domains.fun。请勿输入路径或邮箱。"
+    llm_description: A single public domain explicitly provided for research. No URL, subdomain, address, portfolio or credentials.
+    form: llm
+extra:
+  python:
+    source: tools/domain_evidence.py

@@ -1,0 +1,26 @@
+identity:
+  name: renewal_budget
+  author: markeljan
+  label:
+    en_US: Compare annual renewal costs
+    zh_Hans: 比较年度续费成本
+description:
+  human:
+    en_US: Estimate an annual USD budget from counts by extension. Only the public table is fetched. Counts stay in the Dify workflow.
+    zh_Hans: 按后缀和数量估算年度美元预算。仅获取公开价目表，数量保留在 Dify 工作流内。
+  llm: Fetch the public Porkbun standard renewal table without sending counts to domains.fun. Estimate one year at standard prices. If a rate is missing, report only the known subtotal and identify the gap. Premium prices, taxes and billing periods can differ.
+parameters:
+  - name: counts
+    type: string
+    required: true
+    label:
+      en_US: Domains per extension
+      zh_Hans: 各后缀的域名数量
+    human_description:
+      en_US: "Example: com:3, ai:1, co.uk:2. Up to 50 distinct extensions and 5,000 names. Do not enter domain names."
+      zh_Hans: "示例：com:3, ai:1, co.uk:2。最多 50 种后缀、合计 5,000 个域名。请勿提交域名本身。"
+    llm_description: Comma-separated suffix and count pairs, like com:3, ai:1. Use counts only. Do not send a portfolio or list of names.
+    form: llm
+extra:
+  python:
+    source: tools/renewal_budget.py

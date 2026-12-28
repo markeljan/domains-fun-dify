@@ -4,6 +4,8 @@
 
 **What does it cost to keep five names? How much evidence is behind an asking price? Which domains are listed for a particular project?** Answer each question in a Dify workflow with a text field and a tool node. You’ll need a Dify workspace. The plugin is free and needs no domains.fun account, model or API key.
 
+> **Dify Cloud install note · 28 December 2026.** The plugin is listed and verified on the Marketplace. Two fresh installs in our Cloud sandbox failed at Dify’s hosted build step. The signed package ran locally. For now, use the [browser calculator](https://domains.fun/renewal-calculator) or a working self-hosted installation. Keep signature verification enabled.
+
 ## Try the renewal workflow
 
 1. [Download the workflow YML](https://raw.githubusercontent.com/markeljan/domains-fun-dify/e2d744740709afbea451c84767d4282413418bdc/examples/domain-renewals.dify.yml) or [inspect the three nodes](examples/domain-renewals.dify.yml).

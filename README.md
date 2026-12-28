@@ -4,7 +4,19 @@
 
 **What does it cost to keep five names? How much evidence is behind an asking price? Which domains are listed for a particular project?** Answer each question in a Dify workflow with a text field and a tool node. You’ll need a Dify workspace. The plugin is free and needs no domains.fun account, model or API key.
 
-For your first run, choose **Install** on the marketplace listing by **markeljan**. In a workflow, connect a text input to the **counts** field of **Compare annual renewal costs**. Send the tool’s **text** output to the Output node and try the first row below. The counts stay in your workflow.
+## Try the renewal workflow
+
+1. [Download the workflow YML](https://raw.githubusercontent.com/markeljan/domains-fun-dify/e2d744740709afbea451c84767d4282413418bdc/examples/domain-renewals.dify.yml) or [inspect the three nodes](examples/domain-renewals.dify.yml).
+2. In Dify Studio, go to **Create → Import App**. Create a new app and review the **domains.fun Domain Research** dependency from the Dify Marketplace. Leave workspace signature verification in place.
+3. Enter `com:3, ai:1, co.uk:2` in the counts field and run it. Use extensions and quantities only. Your workspace can keep run history.
+
+The workflow returns a **budget** summary and a JSON **breakdown**. It fetches the standard Porkbun rate table without sending your counts to domains.fun. An unknown rate leaves the full total empty. Check the missing extensions and known subtotal. Taxes, premium rates and billing periods can change your actual bill.
+
+The YML uses app DSL 0.7.0. I tested the file locally with Graphon 0.10.0 and the 1.0.0 Marketplace package, including a missing rate and invalid input. If your version of Dify uses an earlier file format, use the setup below.
+
+## Set up a tool manually
+
+Choose **Install** on the marketplace listing by **markeljan**. In a workflow, connect a text input to the **counts** field of **Compare annual renewal costs**. Send the tool’s **text** output to the Output node and try the first row below. The counts stay in your workflow.
 
 | Tool | Try it | Result |
 | --- | --- | --- |

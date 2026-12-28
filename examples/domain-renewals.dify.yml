@@ -1,20 +1,16 @@
 # domains.fun · Annual domain renewals
-# Import as a Dify workflow. Review the marketplace dependency before installing.
+# Import as a Dify workflow. Review the fixed HTTPS request and local calculation before use.
 # The sample needs no names, AI model, registrar, secret, or account at domains.fun.
 # Only extension counts belong here. Your workspace can retain inputs and outputs.
 app:
-  name: Domain renewal budget
+  name: Domain renewals by extension
   description: Compare yearly standard renewal costs in USD. Use counts by extension instead of a domain list. Start with the six-name example.
   icon: ☀️
   icon_background: '#FFDA31'
   icon_type: emoji
   mode: workflow
   use_icon_as_answer_icon: false
-dependencies:
-- current_identifier: null
-  type: marketplace
-  value:
-    marketplace_plugin_unique_identifier: markeljan/domains_fun:1.0.0@9b28592f0dfa5fd399bfefeb21c83d82be3624d7ae2458d0fc86858a7d04c7f0
+dependencies: []
 kind: app
 version: 0.7.0
 workflow:
@@ -40,7 +36,7 @@ workflow:
     - id: 1800001000001-source-1800001000002-target
       data:
         sourceType: start
-        targetType: tool
+        targetType: http-request
         isInIteration: false
         isInLoop: false
       source: '1800001000001'
@@ -51,13 +47,25 @@ workflow:
       zIndex: 0
     - id: 1800001000002-source-1800001000003-target
       data:
-        sourceType: tool
-        targetType: end
+        sourceType: http-request
+        targetType: code
         isInIteration: false
         isInLoop: false
       source: '1800001000002'
       sourceHandle: source
       target: '1800001000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - id: 1800001000003-source-1800001000004-target
+      data:
+        sourceType: code
+        targetType: end
+        isInIteration: false
+        isInLoop: false
+      source: '1800001000003'
+      sourceHandle: source
+      target: '1800001000004'
       targetHandle: target
       type: custom
       zIndex: 0
@@ -84,33 +92,132 @@ workflow:
           default: 'com:3, ai:1, co.uk:2'
     - id: '1800001000002'
       type: custom
-      position: {x: 395, y: 210}
-      positionAbsolute: {x: 395, y: 210}
+      position: {x: 385, y: 210}
+      positionAbsolute: {x: 385, y: 210}
       width: 244
       height: 155
       sourcePosition: right
       targetPosition: left
       data:
-        type: tool
-        title: Estimate annual cost
-        desc: Get standard renewal rates. Leave any unknown costs out of the subtotal.
-        provider_type: builtin
-        provider_id: markeljan/domains_fun/domains_fun
-        provider_name: markeljan/domains_fun/domains_fun
-        plugin_id: markeljan/domains_fun
-        plugin_unique_identifier: markeljan/domains_fun:1.0.0@9b28592f0dfa5fd399bfefeb21c83d82be3624d7ae2458d0fc86858a7d04c7f0
-        tool_name: renewal_budget
-        tool_label: Compare annual renewal costs
-        tool_node_version: '2'
-        tool_configurations: {}
-        tool_parameters:
-          counts:
-            type: variable
-            value: ['1800001000001', counts]
+        type: http-request
+        title: Get standard rates
+        desc: Fetch the same public USD price table for everyone. No counts or names sent.
+        method: get
+        url: https://domains.fun/api/v1/renewal-prices
+        authorization: {type: no-auth, config: null}
+        headers: 'Accept:application/json'
+        params: ''
+        body: {type: none, data: []}
+        ssl_verify: true
+        timeout: {connect: 8, read: 12, write: 8}
+        retry_config: {retry_enabled: false, max_retries: 0, retry_interval: 1000}
     - id: '1800001000003'
       type: custom
-      position: {x: 730, y: 210}
-      positionAbsolute: {x: 730, y: 210}
+      position: {x: 710, y: 210}
+      positionAbsolute: {x: 710, y: 210}
+      width: 244
+      height: 155
+      sourcePosition: right
+      targetPosition: left
+      data:
+        type: code
+        title: Calculate annual cost
+        desc: Match extension counts to rates. Leave unknown prices out of the subtotal.
+        code_language: python3
+        variables:
+        - variable: counts
+          value_selector: ['1800001000001', counts]
+        - variable: rates
+          value_selector: ['1800001000002', body]
+        - variable: status
+          value_selector: ['1800001000002', status_code]
+        outputs:
+          budget: {type: string, children: null}
+          breakdown: {type: 'array[object]', children: null}
+        code: |
+          import json
+          import re
+          from datetime import datetime, timezone
+
+
+          def dollars(cents):
+              return f"USD {cents // 100:,}.{cents % 100:02d}"
+
+
+          def main(counts: str, rates: str, status: int) -> dict:
+              """Only the fixed HTTP step uses the network. Counts stay in this workflow."""
+              help_text = ("Use counts only, like com:3, ai:1, co.uk:2. "
+                           "Enter each extension once. Use up to 50 extensions and 5,000 names.")
+              invalid = {"budget": help_text, "breakdown": []}
+              unavailable = {"budget": "No current rate table. Try again later.", "breakdown": []}
+              if status != 200 or not isinstance(rates, str) or len(rates) > 262144:
+                  return unavailable
+              try:
+                  table = json.loads(rates)
+                  if (table["source"] != "Porkbun" or table["currency"] != "USD"
+                          or table["period"] != "year" or table["standardOnly"] is not True
+                          or not isinstance(table["prices"], list) or not 1 <= len(table["prices"]) <= 5000):
+                      return unavailable
+                  date = datetime.fromisoformat(table["date"].replace("Z", "+00:00"))
+                  age = (datetime.now(timezone.utc) - date).total_seconds()
+                  if not -60 <= age <= 36 * 3600:
+                      return unavailable
+                  as_of = date.astimezone(timezone.utc).isoformat()
+                  prices = {}
+                  for item in table["prices"]:
+                      ext, value = item["extension"], item["cents"]
+                      if (not isinstance(ext, str) or not 1 <= len(ext) <= 120 or ext in prices
+                              or type(value) is not int or not 1 <= value <= 99999999999):
+                          return unavailable
+                      prices[ext] = value
+              except (ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError):
+                  return unavailable
+
+              if not isinstance(counts, str) or not 3 <= len(counts) <= 2048 or not counts.isascii():
+                  return invalid
+              quantities = {}
+              for pair in counts.lower().split(","):
+                  part = re.fullmatch(r"\.?([a-z0-9.-]{1,120})\s*:\s*([1-9][0-9]{0,3})", pair.strip())
+                  if not part:
+                      return invalid
+                  ext, count = part.groups()
+                  if ext in quantities or (ext not in prices and not re.fullmatch(r"[a-z]{2,63}", ext)):
+                      return invalid
+                  quantities[ext] = int(count)
+              if len(quantities) > 50 or sum(quantities.values()) > 5000:
+                  return invalid
+
+              lines, missing, details = [], [], []
+              subtotal = 0
+              for ext, count in quantities.items():
+                  unit = prices.get(ext)
+                  annual = None
+                  if unit is None:
+                      missing.append(ext)
+                  else:
+                      annual = unit * count
+                      subtotal += annual
+                  lines.append({"extension": ext, "count": count, "unitCents": unit, "annualCents": annual})
+                  amount = "rate unavailable" if annual is None else dollars(annual)
+                  details.append(f".{ext} × {count} — {amount}")
+              label = "Known subtotal only" if missing else "Annual estimate"
+              heading = f"{label} · {dollars(subtotal)} at standard Porkbun rates on {as_of[:10]}."
+              note = "Standard USD rates per year. Your registrar, taxes, premium names and billing periods can change the bill."
+              if "ai" in quantities:
+                  note += " Porkbun bills .ai for at least two years."
+              return {
+                  "budget": "\n".join([heading, *details, note]),
+                  "breakdown": [{
+                      "source": "Porkbun", "asOf": as_of, "currency": "USD",
+                      "annualTotalCents": None if missing else subtotal,
+                      "knownSubtotalCents": subtotal, "missingExtensions": missing,
+                      "lines": lines, "caution": note,
+                  }],
+              }
+    - id: '1800001000004'
+      type: custom
+      position: {x: 1035, y: 210}
+      positionAbsolute: {x: 1035, y: 210}
       width: 244
       height: 136
       sourcePosition: right
@@ -121,12 +228,12 @@ workflow:
         desc: Check quoted rates, missing prices and billing periods with your registrar.
         outputs:
         - variable: budget
-          value_selector: ['1800001000002', text]
+          value_selector: ['1800001000003', budget]
           value_type: string
         - variable: breakdown
-          value_selector: ['1800001000002', json]
+          value_selector: ['1800001000003', breakdown]
           value_type: array[object]
     viewport:
       x: 22
       y: 28
-      zoom: 0.9
+      zoom: 0.75

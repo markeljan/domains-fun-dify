@@ -1,0 +1,132 @@
+# domains.fun · Annual domain renewals
+# Import as a Dify workflow. Review the marketplace dependency before installing.
+# The sample needs no names, AI model, registrar, secret, or account at domains.fun.
+# Only extension counts belong here. Your workspace can retain inputs and outputs.
+app:
+  name: Domain renewal budget
+  description: Compare yearly standard renewal costs in USD. Use counts by extension instead of a domain list. Start with the six-name example.
+  icon: ☀️
+  icon_background: '#FFDA31'
+  icon_type: emoji
+  mode: workflow
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: markeljan/domains_fun:1.0.0@9b28592f0dfa5fd399bfefeb21c83d82be3624d7ae2458d0fc86858a7d04c7f0
+kind: app
+version: 0.7.0
+workflow:
+  environment_variables: []
+  conversation_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+    - id: 1800001000001-source-1800001000002-target
+      data:
+        sourceType: start
+        targetType: tool
+        isInIteration: false
+        isInLoop: false
+      source: '1800001000001'
+      sourceHandle: source
+      target: '1800001000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - id: 1800001000002-source-1800001000003-target
+      data:
+        sourceType: tool
+        targetType: end
+        isInIteration: false
+        isInLoop: false
+      source: '1800001000002'
+      sourceHandle: source
+      target: '1800001000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - id: '1800001000001'
+      type: custom
+      position: {x: 60, y: 210}
+      positionAbsolute: {x: 60, y: 210}
+      width: 244
+      height: 128
+      sourcePosition: right
+      targetPosition: left
+      data:
+        type: start
+        title: Count your extensions
+        desc: Counts only. Leave out names, notes and login details.
+        variables:
+        - label: 'Counts by extension'
+          variable: counts
+          type: text-input
+          max_length: 2048
+          required: true
+          options: []
+          default: 'com:3, ai:1, co.uk:2'
+    - id: '1800001000002'
+      type: custom
+      position: {x: 395, y: 210}
+      positionAbsolute: {x: 395, y: 210}
+      width: 244
+      height: 155
+      sourcePosition: right
+      targetPosition: left
+      data:
+        type: tool
+        title: Estimate annual cost
+        desc: Get standard renewal rates. Leave any unknown costs out of the subtotal.
+        provider_type: builtin
+        provider_id: markeljan/domains_fun/domains_fun
+        provider_name: markeljan/domains_fun/domains_fun
+        plugin_id: markeljan/domains_fun
+        plugin_unique_identifier: markeljan/domains_fun:1.0.0@9b28592f0dfa5fd399bfefeb21c83d82be3624d7ae2458d0fc86858a7d04c7f0
+        tool_name: renewal_budget
+        tool_label: Compare annual renewal costs
+        tool_node_version: '2'
+        tool_configurations: {}
+        tool_parameters:
+          counts:
+            type: variable
+            value: ['1800001000001', counts]
+    - id: '1800001000003'
+      type: custom
+      position: {x: 730, y: 210}
+      positionAbsolute: {x: 730, y: 210}
+      width: 244
+      height: 136
+      sourcePosition: right
+      targetPosition: left
+      data:
+        type: end
+        title: Review your budget
+        desc: Check quoted rates, missing prices and billing periods with your registrar.
+        outputs:
+        - variable: budget
+          value_selector: ['1800001000002', text]
+          value_type: string
+        - variable: breakdown
+          value_selector: ['1800001000002', json]
+          value_type: array[object]
+    viewport:
+      x: 22
+      y: 28
+      zoom: 0.9

@@ -1,6 +1,10 @@
 # Domain research for Dify
 
-**What does it cost to keep five names? How much evidence is behind an asking price? Which domains are listed for a particular project?** Answer each question in a Dify workflow with a text field and a tool node. The free domains.fun plugin needs no account, model or API key.
+[Install from Dify Marketplace](https://marketplace.dify.ai/plugin/markeljan/domains_fun) · [Workflow guide](https://domains.fun/developers#dify)
+
+**What does it cost to keep five names? How much evidence is behind an asking price? Which domains are listed for a particular project?** Answer each question in a Dify workflow with a text field and a tool node. You’ll need a Dify workspace. The plugin is free and needs no domains.fun account, model or API key.
+
+For your first run, choose **Install** on the marketplace listing by **markeljan**. In a workflow, connect a text input to the **counts** field of **Compare annual renewal costs**. Send the tool’s **text** output to the Output node and try the first row below. The counts stay in your workflow.
 
 | Tool | Try it | Result |
 | --- | --- | --- |

@@ -1,24 +1,33 @@
 # Domain research for Dify
 
-[Install from Dify Marketplace](https://marketplace.dify.ai/plugin/markeljan/domains_fun) · [Workflow guide](https://domains.fun/developers#dify)
+[Run the renewal workflow](#try-the-renewal-workflow) · [Check prices in a browser](https://domains.fun/domain-renewal-prices) · [Research plugin](https://marketplace.dify.ai/plugin/markeljan/domains_fun)
 
-**What does it cost to keep five names? How much evidence is behind an asking price? Which domains are listed for a particular project?** Answer each question in a Dify workflow with a text field and a tool node. You’ll need a Dify workspace. The plugin is free and needs no domains.fun account, model or API key.
-
-> **Dify Cloud install note · 28 December 2026.** The plugin is listed and verified on the Marketplace. Two fresh installs in our Cloud sandbox failed at Dify’s hosted build step. The signed package ran locally. For now, use the [browser calculator](https://domains.fun/renewal-calculator) or a working self-hosted installation. Keep signature verification enabled.
+**What will six domains cost to keep next year?** Try a Dify workflow that runs without a plugin, model, API key or domains.fun account. A single HTTPS request gets the same public rate table for everyone. The calculation takes place inside your Dify workspace.
 
 ## Try the renewal workflow
 
-1. [Download the workflow YML](https://raw.githubusercontent.com/markeljan/domains-fun-dify/e2d744740709afbea451c84767d4282413418bdc/examples/domain-renewals.dify.yml) or [inspect the three nodes](examples/domain-renewals.dify.yml).
-2. In Dify Studio, go to **Create → Import App**. Create a new app and review the **domains.fun Domain Research** dependency from the Dify Marketplace. Leave workspace signature verification in place.
-3. Enter `com:3, ai:1, co.uk:2` in the counts field and run it. Use extensions and quantities only. Your workspace can keep run history.
+1. [Download the workflow YML](https://raw.githubusercontent.com/markeljan/domains-fun-dify/1ccb9b3afcb4d6d6aff465958c7695c93eadabf2/examples/domain-renewals.dify.yml) or [inspect the four steps](examples/domain-renewals.dify.yml).
+2. In Dify Studio, choose **Create → Import App → From file**. Create a new app and review the fixed public GET and Python calculation.
+3. Choose **Test Run**. Enter `com:3, ai:1, co.uk:2` and select **Start Run**. Use extension counts only. Your workspace may keep the run history.
 
-The workflow returns a **budget** summary and a JSON **breakdown**. It fetches the standard Porkbun rate table without sending your counts to domains.fun. An unknown rate leaves the full total empty. Check the missing extensions and known subtotal. Taxes, premium rates and billing periods can change your actual bill.
+**Example result** at standard Porkbun rates dated 27 December 2026
 
-The YML uses app DSL 0.7.0. I tested the file locally with Graphon 0.10.0 and the 1.0.0 Marketplace package, including a missing rate and invalid input. If your version of Dify uses an earlier file format, use the setup below.
+| Extension | Count | Annual cost, USD |
+| --- | ---: | ---: |
+| .com | 3 | $35.43 |
+| .ai | 1 | $82.70 |
+| .co.uk | 2 | $11.32 |
+| **All** | **6** | **$129.45** |
+
+Rates change. The **budget** summary and **breakdown** show annual estimates and the data date. The full total stays empty if a rate is missing. Check the subtotal and gaps. Verify taxes, premium pricing and billing periods with your registrar. At Porkbun, .ai is billed for at least two years.
+
+I tested this DSL 0.7.0 file on Dify Cloud on 28 December 2026. The six-domain example ran twice. A missing rate returned a partial budget, and entering a domain in place of an extension returned guidance.
 
 ## Set up a tool manually
 
-Choose **Install** on the marketplace listing by **markeljan**. In a workflow, connect a text input to the **counts** field of **Compare annual renewal costs**. Send the tool’s **text** output to the Output node and try the first row below. The counts stay in your workflow.
+The **optional plugin** also looks up comparable sales, buyer audiences and listings. Two Cloud installs failed at the hosted build step on 28 December 2026. The Marketplace package ran locally with Graphon 0.10.0. The workflow above is independent of these installs. Keep signature verification enabled.
+
+If your workspace has the plugin, you can [inspect the three-node example](https://github.com/markeljan/domains-fun-dify/blob/e2d744740709afbea451c84767d4282413418bdc/examples/domain-renewals.dify.yml) or connect a text input to the **counts** field of **Compare annual renewal costs**. Send the tool’s **text** output to the Output node. The counts stay in your workflow.
 
 | Tool | Try it | Result |
 | --- | --- | --- |
